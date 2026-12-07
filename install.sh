@@ -10,8 +10,8 @@ echo "==> Kompiliere und installiere gddr6 (VRAM-Temperatursensor)..."
 echo "==> Installiere Root-Helper und sudoers-Regel..."
 sudo cp bin/gpu-tray-helper /usr/local/bin/gpu-tray-helper
 sudo chmod 755 /usr/local/bin/gpu-tray-helper
-echo "$USER ALL=(ALL) NOPASSWD: /usr/local/bin/gpu-tray-helper" | sudo tee /etc/sudoers.d/gpu-tray-helper > /dev/null
-sudo chmod 440 /etc/sudoers.d/gpu-tray-helper
+echo "$USER ALL=(ALL) NOPASSWD: /usr/local/bin/gpu-tray-helper" | sudo tee /etc/sudoers.d/99-gpu-tray-helper > /dev/null
+sudo chmod 440 /etc/sudoers.d/99-gpu-tray-helper
 
 echo "==> Installiere Benutzer-Applet und Autostart..."
 mkdir -p ~/.local/bin ~/.config/autostart
