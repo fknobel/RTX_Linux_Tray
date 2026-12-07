@@ -1,0 +1,30 @@
+#!/bin/bash
+set -e
+case "$1" in
+  vram)
+    if [ -x /usr/local/bin/gddr6 ]; then
+      timeout -s INT 1.5s /usr/local/bin/gddr6 2>/dev/null | grep -m 1 -oE '[0-9]+°C' | tr -d '\n'
+    else
+      echo "N/A"
+    fi
+    ;;
+  silent)
+    /usr/bin/nvidia-smi -lgc 210,2100 >/dev/null 2>&1 || true
+    /usr/bin/nvidia-smi -rgc >/dev/null 2>&1 || true
+    /usr/bin/nvidia-smi -pl 280 >/dev/null
+    ;;
+  pl350)
+    /usr/bin/nvidia-smi -lgc 210,2100 >/dev/null 2>&1 || true
+    /usr/bin/nvidia-smi -rgc >/dev/null 2>&1 || true
+    /usr/bin/nvidia-smi -pl 350 >/dev/null
+    ;;
+  work)
+    /usr/bin/nvidia-smi -pl 330 >/dev/null
+    /usr/bin/nvidia-smi -lgc 210,1800 >/dev/null 2>&1 || true
+    ;;
+  game)
+    /usr/bin/nvidia-smi -pl 400 >/dev/null
+    /usr/bin/nvidia-smi -lgc 210,2100 >/dev/null 2>&1 || true
+    /usr/bin/nvidia-smi -rgc >/dev/null 2>&1 || true
+    ;;
+esac
