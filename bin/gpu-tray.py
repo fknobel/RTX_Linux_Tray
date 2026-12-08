@@ -3,11 +3,15 @@ import subprocess
 import threading
 import time
 import gi
+
 gi.require_version('Gtk', '3.0')
 gi.require_version('AyatanaAppIndicator3', '0.1')
 from gi.repository import Gtk, GLib, AyatanaAppIndicator3
 
 APP_ID = 'rtx3090-control-tray'
+HELPER_PATH = '/usr/local/bin/gpu-tray-helper'
+POLL_INTERVAL_SEC = 2
+VRAM_THRESHOLD_GB = 6.0  # Ab dieser VRAM-Belegung wird DPMS-Off automatisch verhindert
 
 class GPUTray:
     def __init__(self):
@@ -21,6 +25,10 @@ class GPUTray:
         self.active_cmd = "game"
         self.profile_items = {}
 
+        # Ursprünglichen GNOME idle-delay sichern (Fallback: 300s)
+        self.default_idle_delay = self.get_gnome_idle_delay() or 300
+        self.dpms_protected = False
+
         self.status_line1 = Gtk.MenuItem(label="Lade GPU-Daten...")
         self.status_line1.set_sensitive(False)
         self.menu.append(self.status_line1)
@@ -28,6 +36,10 @@ class GPUTray:
         self.status_line2 = Gtk.MenuItem(label="Lade Speicher & Lüfter...")
         self.status_line2.set_sensitive(False)
         self.menu.append(self.status_line2)
+
+        self.status_line3 = Gtk.MenuItem(label="Display-Standby: Prüfe...")
+        self.status_line3.set_sensitive(False)
+        self.menu.append(self.status_line3)
 
         self.menu.append(Gtk.SeparatorMenuItem())
 
@@ -48,7 +60,7 @@ class GPUTray:
 
         self.menu.append(Gtk.SeparatorMenuItem())
         quit_item = Gtk.MenuItem(label="Beenden")
-        quit_item.connect("activate", Gtk.main_quit)
+        quit_item.connect("activate", self.on_quit)
         self.menu.append(quit_item)
 
         self.menu.show_all()
@@ -57,6 +69,41 @@ class GPUTray:
         self.running = True
         self.worker = threading.Thread(target=self.poll_loop, daemon=True)
         self.worker.start()
+
+    def get_gnome_idle_delay(self):
+        try:
+            out = subprocess.check_output(
+                ["gsettings", "get", "org.gnome.desktop.session", "idle-delay"],
+                text=True
+            ).strip()
+            # Ausgabe hat oft das Format "uint32 300"
+            val = int(out.split()[-1])
+            return val if val > 0 else 300
+        except Exception:
+            return 300
+
+    def set_display_protection(self, enable_protection):
+        if enable_protection == self.dpms_protected:
+            return
+        try:
+            if enable_protection:
+                # Aktuellen Wert merken, falls der Nutzer ihn in den Einstellungen geändert hat
+                current = self.get_gnome_idle_delay()
+                if current > 0:
+                    self.default_idle_delay = current
+                subprocess.run(
+                    ["gsettings", "set", "org.gnome.desktop.session", "idle-delay", "0"],
+                    check=False
+                )
+                self.dpms_protected = True
+            else:
+                subprocess.run(
+                    ["gsettings", "set", "org.gnome.desktop.session", "idle-delay", str(self.default_idle_delay)],
+                    check=False
+                )
+                self.dpms_protected = False
+        except Exception:
+            pass
 
     def refresh_profile_labels(self):
         for cmd, (item, base_label) in self.profile_items.items():
@@ -67,9 +114,15 @@ class GPUTray:
         self.active_cmd = cmd
         self.refresh_profile_labels()
         threading.Thread(
-            target=lambda: subprocess.run(["sudo", "/usr/local/bin/gpu-tray-helper", cmd]),
+            target=lambda: subprocess.run(["sudo", HELPER_PATH, cmd]),
             daemon=True
         ).start()
+
+    def on_quit(self, _):
+        # Beim Beenden immer den normalen Monitor-Standby wiederherstellen
+        self.set_display_protection(False)
+        self.running = False
+        Gtk.main_quit()
 
     def poll_loop(self):
         while self.running:
@@ -86,7 +139,7 @@ class GPUTray:
 
                 p_draw, p_limit, temp_gpu, clock_gr, mem_used, mem_total, fan = smi
                 vram_temp = subprocess.check_output(
-                    ["sudo", "/usr/local/bin/gpu-tray-helper", "vram"],
+                    ["sudo", HELPER_PATH, "vram"],
                     text=True,
                     timeout=3
                 ).strip() or "N/A"
@@ -94,20 +147,38 @@ class GPUTray:
                 mem_used_gb = float(mem_used) / 1024.0
                 mem_total_gb = float(mem_total) / 1024.0
 
+                # Display-Schutz aktivieren, wenn AI-Modell im VRAM liegt (> 6 GB) ODER Work-Profil gewählt ist
+                need_protection = (mem_used_gb >= VRAM_THRESHOLD_GB) or (self.active_cmd == "work")
+                self.set_display_protection(need_protection)
+
+                display_status = (
+                    "🖥️ Monitore: KI-Schutz aktiv (Kein DPMS-Off)"
+                    if self.dpms_protected
+                    else f"🖥️ Monitore: Normal-Standby ({self.default_idle_delay}s)"
+                )
+
                 GLib.idle_add(
                     self.apply_ui,
                     f" ⚡{float(p_draw):.0f}W | G:{temp_gpu}°C | V:{vram_temp} | {mem_used_gb:.1f}GB",
                     f"Limit: {float(p_limit):.0f}W | Takt: {clock_gr} MHz | Lüfter: {fan}%",
-                    f"VRAM: {mem_used_gb:.1f} / {mem_total_gb:.0f} GB ({vram_temp})"
+                    f"VRAM: {mem_used_gb:.1f} / {mem_total_gb:.0f} GB ({vram_temp})",
+                    display_status
                 )
             except Exception:
-                GLib.idle_add(self.apply_ui, " GPU Err", "Fehler beim Auslesen", "Bitte Helper prüfen")
-            time.sleep(1)
+                GLib.idle_add(
+                    self.apply_ui,
+                    " GPU Err",
+                    "Fehler beim Auslesen",
+                    "Bitte Helper prüfen",
+                    "🖥️ Monitore: Unbekannt"
+                )
+            time.sleep(POLL_INTERVAL_SEC)
 
-    def apply_ui(self, top_label, line1, line2):
+    def apply_ui(self, top_label, line1, line2, line3):
         self.indicator.set_label(top_label, "")
         self.status_line1.set_label(line1)
         self.status_line2.set_label(line2)
+        self.status_line3.set_label(line3)
         return False
 
 if __name__ == "__main__":
