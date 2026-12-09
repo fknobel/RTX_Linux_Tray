@@ -1,6 +1,6 @@
 # RTX_Linux_Tray
 
-A lightweight GTK3 / Ayatana AppIndicator system-tray applet, modern dark-card Control Center, and VS Code auto-configurator for Linux workstations with NVIDIA RTX GPUs. It provides one-click LLM profile switching, dynamic SVG taskbar badges, a built-in GTK3 Settings & Setup UI, automatic **Cline & Continue** synchronization, toggleable auto-rotating JSONL session logging, and real-time GPU & **Min / Avg / Max** token speed (`Tok/s`) telemetry directly in your desktop panel.
+A lightweight GTK3 / Ayatana AppIndicator system-tray applet, modern dark-card Control Center, and VS Code auto-configurator developed and tested on **Ubuntu 26.04 LTS** for Linux workstations with NVIDIA RTX GPUs. It provides one-click LLM profile switching, dynamic SVG taskbar badges, a built-in GTK3 Settings & Setup UI, automatic **Cline & Continue** synchronization, toggleable auto-rotating JSONL session logging, and real-time GPU & **Min / Avg / Max** token speed (`Tok/s`) telemetry directly in your desktop panel.
 
 ---
 
