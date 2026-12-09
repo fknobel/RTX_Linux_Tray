@@ -12,6 +12,15 @@ Run `./scripts/install.sh` for automated dependency setup, passwordless `sudoers
 
 ---
 
+## Visual Preview
+
+| System Tray Menu (`ai-tray.py`) | Dark-Card Control Center (`ai_settings_gui.py`) |
+| :---: | :---: |
+| ![System Tray Menu](docs/images/tray_menu.png) | ![Control Center](docs/images/control_center.png) |
+
+### Real-Time Terminal Monitor (`ai-monitor.py`)
+![Terminal Live Monitor](docs/images/terminal_monitor.png)
+
 ## Features
 
 * **Modern GTK3 Control Center (`⚙ Einstellungen & Setup...`):**
@@ -33,3 +42,7 @@ Run `./scripts/install.sh` for automated dependency setup, passwordless `sudoers
 chmod +x scripts/install.sh scripts/*.py
 ./scripts/install.sh
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
