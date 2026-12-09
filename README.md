@@ -14,9 +14,9 @@ Run `./scripts/install.sh` for automated dependency setup, passwordless `sudoers
 
 ## Visual Preview
 
-| System Tray Menu (`ai-tray.py`) | Dark-Card Control Center (`ai_settings_gui.py`) |
-| :---: | :---: |
-| ![System Tray Menu](docs/images/tray_menu.png) | ![Control Center](docs/images/control_center.png) |
+| Taskbar Badge (`ai-tray.py`) | System Tray Menu | Dark-Card Control Center (`ai_settings_gui.py`) |
+| :---: | :---: | :---: |
+| ![Taskbar Badge](docs/images/rtx_tray.png) | ![System Tray Menu](docs/images/tray_menu.png) | ![Control Center](docs/images/control_center.png) |
 
 ## Features
 
