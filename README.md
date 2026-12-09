@@ -18,9 +18,6 @@ Run `./scripts/install.sh` for automated dependency setup, passwordless `sudoers
 | :---: | :---: |
 | ![System Tray Menu](docs/images/tray_menu.png) | ![Control Center](docs/images/control_center.png) |
 
-### Real-Time Terminal Monitor (`ai-monitor.py`)
-![Terminal Live Monitor](docs/images/terminal_monitor.png)
-
 ## Features
 
 * **Modern GTK3 Control Center (`⚙ Einstellungen & Setup...`):**
