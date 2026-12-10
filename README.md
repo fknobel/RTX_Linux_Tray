@@ -48,3 +48,5 @@ Released under the [MIT License](LICENSE).
 
 * **AI Coding Mode (330W + Qwen4 Strata):** Switches the GPU power limit to `330W` (`work`), activates `qwen4-strata`, and starts the background CPU embedding worker (`embed-on`).
 * **AI Deep Research (330W + Gemma 31B):** Switches the GPU power limit to `330W` (`work`), activates `gemma4-31b`, and starts the background CPU embedding worker.
+
+![AI Workflow Presets](docs/images/ai_workflow_presets.png)
