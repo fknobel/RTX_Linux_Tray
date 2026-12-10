@@ -29,6 +29,7 @@ A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 
 * **Smart AI Display Guard (DPMS Protection):** Automatically disables GNOME screen blanking (`idle-delay 0`) while VRAM usage is `>= 6.0 GB` or the `AI & Resolve Work` profile is active, and restores your original standby timer when idle.
 * **Bidirectional AI-Switcher Integration:**
   * **Gaming VRAM Eviction Hook:** Toggleable menu option (`Auto-Unload AI VRAM on Gaming Mode`) that triggers `ai-switch off` when switching to `400W Gaming / Max` so all 24 GB VRAM are immediately freed.
+  * **Safe VRAM Eviction & Live AI Status (`/v1/status`):** Queries the AI-Router IPC endpoint (`127.0.0.1:8085/v1/status`) to display the active AI model in the menu and waits for in-flight requests to finish before triggering `ai-switch off` on Gaming mode.
   * **Automatic Power Scaling:** When paired with [AI-Switcher with LIVE-MONITOR](https://github.com), loading an AI model automatically switches the GPU to `330W` (`work`) and unloading drops it to `280W` (`silent`).
 
 ## Quickstart & Installation
