@@ -31,6 +31,12 @@ A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 
   * **Gaming VRAM Eviction Hook:** Toggleable menu option (`Auto-Unload AI VRAM on Gaming Mode`) that triggers `ai-switch off` when switching to `400W Gaming / Max` so all 24 GB VRAM are immediately freed.
   * **Safe VRAM Eviction & Live AI Status (`/v1/status`):** Queries the AI-Router IPC endpoint (`127.0.0.1:8085/v1/status`) to display the active AI model in the menu and waits for in-flight requests to finish before triggering `ai-switch off` on Gaming mode.
   * **Automatic Power Scaling:** When paired with [AI-Switcher with LIVE-MONITOR](https://github.com), loading an AI model automatically switches the GPU to `330W` (`work`) and unloading drops it to `280W` (`silent`).
+## AI Workflow Presets (`v1.1`)
+
+* **AI Coding Mode (330W + Qwen4 Strata):** Switches the GPU power limit to `330W` (`work`), activates `qwen4-strata`, and starts the background CPU embedding worker (`embed-on`).
+* **AI Deep Research (330W + Gemma 31B):** Switches the GPU power limit to `330W` (`work`), activates `gemma4-31b`, and starts the background CPU embedding worker.
+
+![AI Workflow Presets](docs/images/ai_workflow_presets.png)
 
 ## Quickstart & Installation
 
@@ -43,10 +49,3 @@ nohup python3 ~/.local/bin/gpu-tray.py >/dev/null 2>&1 &
 ## License
 
 Released under the [MIT License](LICENSE).
-
-## AI Workflow Presets (`v1.1`)
-
-* **AI Coding Mode (330W + Qwen4 Strata):** Switches the GPU power limit to `330W` (`work`), activates `qwen4-strata`, and starts the background CPU embedding worker (`embed-on`).
-* **AI Deep Research (330W + Gemma 31B):** Switches the GPU power limit to `330W` (`work`), activates `gemma4-31b`, and starts the background CPU embedding worker.
-
-![AI Workflow Presets](docs/images/ai_workflow_presets.png)
