@@ -8,6 +8,7 @@ VERSION="$2"
 echo "--> [1/4] Aktuelle Tray- & Monitor-Skripte synchronisieren..."
 cp /mnt/programme/Local_Ai/Basic_Config/ai-tray.py "$TRAY_DIR/scripts/ai-tray.py"
 cp /mnt/programme/Local_Ai/Basic_Config/ai-monitor.py "$TRAY_DIR/scripts/ai-monitor.py"
+cp ~/.local/bin/gpu-tray.py "$TRAY_DIR/bin/gpu-tray.py"
 
 cd "$TRAY_DIR"
 if [ -n "$(git status --porcelain)" ]; then

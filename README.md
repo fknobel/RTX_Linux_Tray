@@ -14,7 +14,12 @@ Run `./scripts/install.sh` for automated dependency setup, passwordless `sudoers
 
 ## Visual Preview
 
-![RTX Linux Tray Taskbar & Menu](docs/images/rtx_tray.png)
+| Gaming VRAM Auto-Unload Enabled (Checked) | Gaming VRAM Auto-Unload Disabled (Unchecked) |
+| :---: | :---: |
+| ![RTX Tray Auto-Unload Checked](docs/images/rtx_tray-neuV2_activ.png) | ![RTX Tray Auto-Unload Unchecked](docs/images/rtx_tray-neuV2_deactiv.png) |
+
+> **Tip — Using 400W Full Boost for AI Workloads:**  
+> You can run your active AI model at **400W / Full Boost** (`Gaming / Max` profile), **provided you uncheck `Auto-Unload AI VRAM on Gaming Mode` beforehand**. If the checkbox is still enabled when switching to Gaming mode, the AI backend is unloaded (`ai-switch off`) to free all 24 GB VRAM. Unchecking the box afterwards will **not** automatically reload the AI model — you will need to re-enable your desired AI profile manually via `ai-switch` or the AI-Switcher tray.
 
 ## Features
 
