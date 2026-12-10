@@ -1,4 +1,4 @@
-# RTX_Linux_Tray (`v1.0`)
+# RTX_Linux_Tray (`v1.1`)
 
 A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 LTS** to monitor and control **NVIDIA RTX GPUs** (power limits, GPU/GDDR6X memory temperatures, fan speed, automatic DPMS display protection during heavy VRAM workloads, and optional AI-Switcher VRAM eviction).
 
@@ -43,3 +43,8 @@ nohup python3 ~/.local/bin/gpu-tray.py >/dev/null 2>&1 &
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## AI Workflow Presets (`v1.1`)
+
+* **AI Coding Mode (330W + Qwen4 Strata):** Switches the GPU power limit to `330W` (`work`), activates `qwen4-strata`, and starts the background CPU embedding worker (`embed-on`).
+* **AI Deep Research (330W + Gemma 31B):** Switches the GPU power limit to `330W` (`work`), activates `gemma4-31b`, and starts the background CPU embedding worker.
