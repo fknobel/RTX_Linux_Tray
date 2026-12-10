@@ -58,6 +58,17 @@ class GPUTray:
         self.refresh_profile_labels()
         self.menu.append(Gtk.SeparatorMenuItem())
 
+        ai_sub = Gtk.Menu()
+        for plabel, prof_id in (("💻 AI Coding Mode (330W + Qwen4 Strata)", "qwen4-strata"),
+                                ("🔬 AI Deep Research (330W + Gemma 31B)", "gemma4-31b")):
+            ai_it = Gtk.MenuItem(label=plabel)
+            ai_it.connect("activate", self.on_ai_preset, prof_id)
+            ai_sub.append(ai_it)
+        ai_menu_item = Gtk.MenuItem(label="🤖 AI Workflow Presets")
+        ai_menu_item.set_submenu(ai_sub)
+        self.menu.append(ai_menu_item)
+        self.menu.append(Gtk.SeparatorMenuItem())
+
         self.evict_item = Gtk.CheckMenuItem(label="Auto-Unload AI VRAM on Gaming Mode")
         self.evict_item.set_active(self.evict_ai_on_game)
         self.evict_item.connect("toggled", lambda w: setattr(self, "evict_ai_on_game", w.get_active()))
@@ -100,6 +111,17 @@ class GPUTray:
         for cmd, (item, base_label) in self.profile_items.items():
             prefix = "✅ " if cmd == self.active_cmd else "    "
             item.set_label(f"{prefix}{base_label}")
+
+    def on_ai_preset(self, _, prof_id):
+        """Switch GPU to 330W AI profile and launch target AI model with background embeddings."""
+        self.active_cmd = "work"
+        self.refresh_profile_labels()
+        def worker():
+            subprocess.run(["sudo", HELPER_PATH, "work"], check=False)
+            if os.path.exists(AI_SWITCH_PATH):
+                subprocess.run(["sudo", AI_SWITCH_PATH, prof_id], check=False)
+                subprocess.run(["sudo", AI_SWITCH_PATH, "embed-on"], stderr=subprocess.DEVNULL)
+        threading.Thread(target=worker, daemon=True).start()
 
     def on_profile(self, _, cmd):
         self.active_cmd = cmd
