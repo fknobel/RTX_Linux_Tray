@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os, subprocess, threading, time
+import os, subprocess, threading, time, json, urllib.request
 import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('AyatanaAppIndicator3', '0.1')
@@ -8,8 +8,16 @@ from gi.repository import Gtk, GLib, AyatanaAppIndicator3
 APP_ID = 'rtx3090-control-tray'
 HELPER_PATH = '/usr/local/bin/gpu-tray-helper'
 AI_SWITCH_PATH = '/mnt/programme/Local_Ai/Basic_Config/ai-switch'
+ROUTER_STATUS_URL = 'http://127.0.0'
 POLL_INTERVAL_SEC = 2
 VRAM_THRESHOLD_GB = 6.0
+
+def get_ai_router_status():
+    try:
+        with urllib.request.urlopen(ROUTER_STATUS_URL, timeout=0.3) as r:
+            return json.loads(r.read().decode("utf-8", errors="ignore"))
+    except Exception:
+        return None
 
 class GPUTray:
     def __init__(self):
@@ -98,6 +106,15 @@ class GPUTray:
         self.refresh_profile_labels()
         def worker():
             if cmd == "game" and self.evict_ai_on_game and os.path.exists(AI_SWITCH_PATH):
+                st = get_ai_router_status()
+                if st and st.get("active_requests", 0) > 0:
+                    subprocess.Popen(["notify-send", "-a", "RTX-Tray", "Safe VRAM Evict", "Waiting for active AI request to finish..."],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                    deadline = time.time() + 15
+                    while time.time() < deadline:
+                        cur = get_ai_router_status()
+                        if not cur or cur.get("active_requests", 0) == 0: break
+                        time.sleep(0.5)
                 subprocess.run([AI_SWITCH_PATH, "off"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run(["sudo", HELPER_PATH, cmd], check=False)
         threading.Thread(target=worker, daemon=True).start()
@@ -122,11 +139,17 @@ class GPUTray:
                 self.set_display_protection(need_protection)
                 display_status = "🖥 Monitors: AI Display Guard Active (No DPMS-Off)" if self.dpms_protected else f"🖥 Monitors: Normal Standby ({self.default_idle_delay}s)"
 
+                ai_st = get_ai_router_status()
+                ai_tag = ""
+                if ai_st and ai_st.get("active_model"):
+                    act_r = ai_st.get("active_requests", 0)
+                    ai_tag = f" | AI: {ai_st['active_model']}" + (f" [{act_r} active]" if act_r > 0 else "")
+
                 GLib.idle_add(
                     self.apply_ui,
                     f" ⚡{float(p_draw):.0f}W | G:{temp_gpu}°C | V:{vram_temp} | {mem_used_gb:.1f}GB",
                     f"Limit: {float(p_limit):.0f}W | Clock: {clock_gr} MHz | Fan: {fan}%",
-                    f"VRAM: {mem_used_gb:.1f} / {mem_total_gb:.0f} GB ({vram_temp})",
+                    f"VRAM: {mem_used_gb:.1f}/{mem_total_gb:.0f}GB ({vram_temp}){ai_tag}",
                     display_status
                 )
             except Exception:
