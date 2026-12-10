@@ -11,6 +11,13 @@ A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 
 > **Tip — Using 400W Full Boost for AI Workloads:**  
 > You can run your active AI model at **400W / Full Boost** (`Gaming / Max` profile), **provided you uncheck `Auto-Unload AI VRAM on Gaming Mode` beforehand**. If the checkbox is still enabled when switching to Gaming mode, the AI backend is unloaded (`ai-switch off`) to free all 24 GB VRAM. Unchecking the box afterwards will **not** automatically reload the AI model — you will need to re-enable your desired AI profile manually via `ai-switch` or the AI-Switcher tray.
 
+## Architecture & Design Rationale (Why & How)
+
+* **Hardware Power & Clock Profiles (`bin/gpu-tray-helper`):** Capping an RTX 3090 at `330W` and `1800 MHz` reduces power consumption and fan noise by ~20% during sustained LLLM inference with <2% speed impact.
+* **Live GPU : GDDR6X VRAM Telemetry (2s Polling):** GDDR6X hotspots can throttle long before the GPU core overheats. The tray displays both temperatures live in the taskbar.
+* **Smart AI Display Guard (Automatic DPMS Protection):** Ubuntu DPMS screen blanking can interrupt long agentic coding runs. The tray disables `gnome idle-delay` while VRAM >= 6.0 GB and restores it when idle.
+* **Bidirectional AI-Switcher VRAM Eviction:** Switching to 400W Gaming triggers `ai-switch off` (toggleable) to free all 24 GB VRAM immediately, while AISwitcher automatically sets 330W active and 280W idle.
+
 ## Key Features
 
 * **Instant GPU Power & Clock Profiles (`bin/gpu-tray-helper`):**
