@@ -1,55 +1,46 @@
 #!/usr/bin/env python3
-import subprocess
-import threading
-import time
+import os, subprocess, threading, time
 import gi
-
 gi.require_version('Gtk', '3.0')
 gi.require_version('AyatanaAppIndicator3', '0.1')
 from gi.repository import Gtk, GLib, AyatanaAppIndicator3
 
 APP_ID = 'rtx3090-control-tray'
 HELPER_PATH = '/usr/local/bin/gpu-tray-helper'
+AI_SWITCH_PATH = '/mnt/programme/Local_Ai/Basic_Config/ai-switch'
 POLL_INTERVAL_SEC = 2
-VRAM_THRESHOLD_GB = 6.0  # Ab dieser VRAM-Belegung wird DPMS-Off automatisch verhindert
+VRAM_THRESHOLD_GB = 6.0
 
 class GPUTray:
     def __init__(self):
-        self.indicator = AyatanaAppIndicator3.Indicator.new(
-            APP_ID,
-            "video-display",
-            AyatanaAppIndicator3.IndicatorCategory.HARDWARE
-        )
+        self.indicator = AyatanaAppIndicator3.Indicator.new(APP_ID, "video-display", AyatanaAppIndicator3.IndicatorCategory.HARDWARE)
         self.indicator.set_status(AyatanaAppIndicator3.IndicatorStatus.ACTIVE)
         self.menu = Gtk.Menu()
-        self.active_cmd = "game"
+        self.active_cmd = "work"
         self.profile_items = {}
-
-        # Ursprünglichen GNOME idle-delay sichern (Fallback: 300s)
+        self.evict_ai_on_game = True
         self.default_idle_delay = self.get_gnome_idle_delay() or 300
         self.dpms_protected = False
 
-        self.status_line1 = Gtk.MenuItem(label="Lade GPU-Daten...")
+        self.status_line1 = Gtk.MenuItem(label="Loading GPU metrics...")
         self.status_line1.set_sensitive(False)
         self.menu.append(self.status_line1)
 
-        self.status_line2 = Gtk.MenuItem(label="Lade Speicher & Lüfter...")
+        self.status_line2 = Gtk.MenuItem(label="Loading memory & fan...")
         self.status_line2.set_sensitive(False)
         self.menu.append(self.status_line2)
 
-        self.status_line3 = Gtk.MenuItem(label="Display-Standby: Prüfe...")
+        self.status_line3 = Gtk.MenuItem(label="Display Standby: Checking...")
         self.status_line3.set_sensitive(False)
         self.menu.append(self.status_line3)
-
         self.menu.append(Gtk.SeparatorMenuItem())
 
         self.profiles = [
-            ("🚀 Gaming / Max (400W, voller Boost)", "game"),
-            ("🧠 KI & Resolve Work (330W, Max 1800 MHz)", "work"),
+            ("🚀 Gaming / Max (400W, Full Boost)", "game"),
+            ("🧠 AI & Resolve Work (330W, Max 1800 MHz)", "work"),
             ("🌱 Eco / Standard (350W)", "pl350"),
-            ("🤫 Silent / Nacht (280W)", "silent"),
+            ("🤫 Silent / Night (280W)", "silent"),
         ]
-
         for label, cmd in self.profiles:
             item = Gtk.MenuItem(label=label)
             item.connect("activate", self.on_profile, cmd)
@@ -57,26 +48,25 @@ class GPUTray:
             self.profile_items[cmd] = (item, label)
 
         self.refresh_profile_labels()
-
         self.menu.append(Gtk.SeparatorMenuItem())
-        quit_item = Gtk.MenuItem(label="Beenden")
+
+        self.evict_item = Gtk.CheckMenuItem(label="Auto-Unload AI VRAM on Gaming Mode")
+        self.evict_item.set_active(self.evict_ai_on_game)
+        self.evict_item.connect("toggled", lambda w: setattr(self, "evict_ai_on_game", w.get_active()))
+        self.menu.append(self.evict_item)
+
+        quit_item = Gtk.MenuItem(label="Quit")
         quit_item.connect("activate", self.on_quit)
         self.menu.append(quit_item)
-
         self.menu.show_all()
         self.indicator.set_menu(self.menu)
 
         self.running = True
-        self.worker = threading.Thread(target=self.poll_loop, daemon=True)
-        self.worker.start()
+        threading.Thread(target=self.poll_loop, daemon=True).start()
 
     def get_gnome_idle_delay(self):
         try:
-            out = subprocess.check_output(
-                ["gsettings", "get", "org.gnome.desktop.session", "idle-delay"],
-                text=True
-            ).strip()
-            # Ausgabe hat oft das Format "uint32 300"
+            out = subprocess.check_output(["gsettings", "get", "org.gnome.desktop.session", "idle-delay"], text=True).strip()
             val = int(out.split()[-1])
             return val if val > 0 else 300
         except Exception:
@@ -87,20 +77,13 @@ class GPUTray:
             return
         try:
             if enable_protection:
-                # Aktuellen Wert merken, falls der Nutzer ihn in den Einstellungen geändert hat
                 current = self.get_gnome_idle_delay()
                 if current > 0:
                     self.default_idle_delay = current
-                subprocess.run(
-                    ["gsettings", "set", "org.gnome.desktop.session", "idle-delay", "0"],
-                    check=False
-                )
+                subprocess.run(["gsettings", "set", "org.gnome.desktop.session", "idle-delay", "0"], check=False)
                 self.dpms_protected = True
             else:
-                subprocess.run(
-                    ["gsettings", "set", "org.gnome.desktop.session", "idle-delay", str(self.default_idle_delay)],
-                    check=False
-                )
+                subprocess.run(["gsettings", "set", "org.gnome.desktop.session", "idle-delay", str(self.default_idle_delay)], check=False)
                 self.dpms_protected = False
         except Exception:
             pass
@@ -113,13 +96,13 @@ class GPUTray:
     def on_profile(self, _, cmd):
         self.active_cmd = cmd
         self.refresh_profile_labels()
-        threading.Thread(
-            target=lambda: subprocess.run(["sudo", HELPER_PATH, cmd]),
-            daemon=True
-        ).start()
+        def worker():
+            if cmd == "game" and self.evict_ai_on_game and os.path.exists(AI_SWITCH_PATH):
+                subprocess.run([AI_SWITCH_PATH, "off"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["sudo", HELPER_PATH, cmd], check=False)
+        threading.Thread(target=worker, daemon=True).start()
 
     def on_quit(self, _):
-        # Beim Beenden immer den normalen Monitor-Standby wiederherstellen
         self.set_display_protection(False)
         self.running = False
         Gtk.main_quit()
@@ -128,50 +111,26 @@ class GPUTray:
         while self.running:
             try:
                 smi = subprocess.check_output(
-                    [
-                        "nvidia-smi",
-                        "--query-gpu=power.draw,power.limit,temperature.gpu,clocks.gr,memory.used,memory.total,fan.speed",
-                        "--format=csv,noheader,nounits"
-                    ],
-                    text=True,
-                    timeout=2
+                    ["nvidia-smi", "--query-gpu=power.draw,power.limit,temperature.gpu,clocks.gr,memory.used,memory.total,fan.speed", "--format=csv,noheader,nounits"],
+                    text=True, timeout=2
                 ).strip().split(", ")
-
                 p_draw, p_limit, temp_gpu, clock_gr, mem_used, mem_total, fan = smi
-                vram_temp = subprocess.check_output(
-                    ["sudo", HELPER_PATH, "vram"],
-                    text=True,
-                    timeout=3
-                ).strip() or "N/A"
+                vram_temp = subprocess.check_output(["sudo", HELPER_PATH, "vram"], text=True, timeout=3).strip() or "N/A"
+                mem_used_gb, mem_total_gb = float(mem_used) / 1024.0, float(mem_total) / 1024.0
 
-                mem_used_gb = float(mem_used) / 1024.0
-                mem_total_gb = float(mem_total) / 1024.0
-
-                # Display-Schutz aktivieren, wenn AI-Modell im VRAM liegt (> 6 GB) ODER Work-Profil gewählt ist
                 need_protection = (mem_used_gb >= VRAM_THRESHOLD_GB) or (self.active_cmd == "work")
                 self.set_display_protection(need_protection)
-
-                display_status = (
-                    "🖥️ Monitore: KI-Schutz aktiv (Kein DPMS-Off)"
-                    if self.dpms_protected
-                    else f"🖥️ Monitore: Normal-Standby ({self.default_idle_delay}s)"
-                )
+                display_status = "🖥 Monitors: AI Display Guard Active (No DPMS-Off)" if self.dpms_protected else f"🖥 Monitors: Normal Standby ({self.default_idle_delay}s)"
 
                 GLib.idle_add(
                     self.apply_ui,
                     f" ⚡{float(p_draw):.0f}W | G:{temp_gpu}°C | V:{vram_temp} | {mem_used_gb:.1f}GB",
-                    f"Limit: {float(p_limit):.0f}W | Takt: {clock_gr} MHz | Lüfter: {fan}%",
+                    f"Limit: {float(p_limit):.0f}W | Clock: {clock_gr} MHz | Fan: {fan}%",
                     f"VRAM: {mem_used_gb:.1f} / {mem_total_gb:.0f} GB ({vram_temp})",
                     display_status
                 )
             except Exception:
-                GLib.idle_add(
-                    self.apply_ui,
-                    " GPU Err",
-                    "Fehler beim Auslesen",
-                    "Bitte Helper prüfen",
-                    "🖥️ Monitore: Unbekannt"
-                )
+                GLib.idle_add(self.apply_ui, " GPU Err", "Error reading telemetry", "Please check gpu-tray-helper", "🖥 Monitors: Unknown")
             time.sleep(POLL_INTERVAL_SEC)
 
     def apply_ui(self, top_label, line1, line2, line3):

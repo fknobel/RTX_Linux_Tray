@@ -41,3 +41,7 @@ chmod +x scripts/install.sh scripts/*.py
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## What's New in v0.9
+- **Full English UI Localization:** Unified all status lines, display-guard indicators, and error messages into clean English.
+- **Gaming VRAM Eviction Hook:** Automatically triggers `ai-switch off` (toggleable in the tray menu) when switching to **Gaming / Max (400W)** so the full 24 GB VRAM is immediately available.
