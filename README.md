@@ -1,4 +1,4 @@
-# RTX_Linux_Tray (`v0.9`)
+# RTX_Linux_Tray (`v1.0`)
 
 A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 LTS** to monitor and control **NVIDIA RTX GPUs** (power limits, GPU/GDDR6X memory temperatures, fan speed, automatic DPMS display protection during heavy VRAM workloads, and optional AI-Switcher VRAM eviction).
 
