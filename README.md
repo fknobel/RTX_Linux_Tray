@@ -1,6 +1,6 @@
 # RTX_Linux_Tray (`v1.1`)
 
-A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 LTS** to monitor and control **NVIDIA RTX GPUs** (power limits, GPU/GDDR6X memory temperatures, fan speed, automatic DPMS display protection during heavy VRAM workloads, and optional AI-Switcher VRAM eviction).
+A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 LTS** to monitor and control **NVIDIA RTX GPUs** (power limits, GPU/GDDR6X memory temperatures, fan speed, automatic DPMS display protection during heavy VRAM workloads, bidirectional AI-Switcher Safe VRAM Eviction, and 1-click AI Workflow Presets).
 
 ## Visual Preview
 
@@ -8,15 +8,22 @@ A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 
 | :---: | :---: |
 | ![RTX Tray Auto-Unload Checked](docs/images/rtx_tray-neuV2_activ.png) | ![RTX Tray Auto-Unload Unchecked](docs/images/rtx_tray-neuV2_deactiv.png) |
 
-> **Tip — Using 400W Full Boost for AI Workloads:**  
-> You can run your active AI model at **400W / Full Boost** (`Gaming / Max` profile), **provided you uncheck `Auto-Unload AI VRAM on Gaming Mode` beforehand**. If the checkbox is still enabled when switching to Gaming mode, the AI backend is unloaded (`ai-switch off`) to free all 24 GB VRAM. Unchecking the box afterwards will **not** automatically reload the AI model — you will need to re-enable your desired AI profile manually via `ai-switch` or the AI-Switcher tray.
+> **Tip — Using 400W Full Boost for AI Workloads:**
+> You can run your active AI model at **400W / Full Boost** (`Gaming / Max` profile), **provided you uncheck `Auto-Unload AI VRAM on Gaming Mode` beforehand**. If the checkbox is still enabled when switching to Gaming mode, the AI backend is unloaded (`ai-switch off`) after waiting for active requests to finish so all 24 GB VRAM are freed. Unchecking the box afterwards will **not** automatically reload the AI model — you will need to re-enable your desired AI profile manually via `ai-switch` or the AI-Switcher tray.
+
+## AI Workflow Presets (`v1.1`)
+
+* **AI Coding Mode (330W + Qwen4 Strata):** Switches the GPU power limit to `330W` (`work`), activates `qwen4-strata`, and starts the zero-VRAM background CPU embedding worker (`ai-switch embed-on`).
+* **AI Deep Research (330W + Gemma 31B):** Switches the GPU power limit to `330W` (`work`), activates `gemma4-31b`, and starts the background CPU embedding worker.
+
+![AI Workflow Presets](docs/images/ai_workflow_presets.png)
 
 ## Architecture & Design Rationale (Why & How)
 
-* **Hardware Power & Clock Profiles (`bin/gpu-tray-helper`):** Capping an RTX 3090 at `330W` and `1800 MHz` reduces power consumption and fan noise by ~20% during sustained LLLM inference with <2% speed impact.
+* **Hardware Power & Clock Profiles (`bin/gpu-tray-helper`):** Capping an RTX 3090 at `330W` and `1800 MHz` reduces power consumption and fan noise by ~20% during sustained LLM inference with <2% speed impact.
 * **Live GPU : GDDR6X VRAM Telemetry (2s Polling):** GDDR6X hotspots can throttle long before the GPU core overheats. The tray displays both temperatures live in the taskbar.
-* **Smart AI Display Guard (Automatic DPMS Protection):** Ubuntu DPMS screen blanking can interrupt long agentic coding runs. The tray disables `gnome idle-delay` while VRAM >= 6.0 GB and restores it when idle.
-* **Bidirectional AI-Switcher VRAM Eviction:** Switching to 400W Gaming triggers `ai-switch off` (toggleable) to free all 24 GB VRAM immediately, while AISwitcher automatically sets 330W active and 280W idle.
+* **Smart AI Display Guard (Automatic DPMS Protection):** Ubuntu DPMS screen blanking can interrupt long agentic coding runs. The tray disables `gnome idle-delay` while VRAM >= 6.0 GB or `AI & Resolve Work` is active, and restores it when idle.
+* **Bidirectional AI-Switcher Integration & Safe VRAM Eviction:** Queries `http://127.0.0` to display the active AI model live in the menu and waits up to 15s for in-flight requests to finish before triggering `ai-switch off` on Gaming mode.
 
 ## Key Features
 
@@ -25,25 +32,16 @@ A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 
   * **AI & Resolve Work (`330W`, Max `1800 MHz`):** Optimal efficiency/thermal sweet spot for sustained LLM inference and DaVinci Resolve rendering.
   * **Eco / Standard (`350W`):** Balanced daily desktop and workstation profile.
   * **Silent / Night (`280W`):** Quiet, low-heat operation for overnight tasks or idle periods.
+* **1-Click AI Workflow Presets (`v1.1`):** Directly launch `AI Coding Mode` or `AI Deep Research` from the GPU tray.
 * **Live Panel Telemetry (2s Polling):** Displays real-time power draw (`W`), GPU core temperature (`°C`), GDDR6X VRAM hotspot temperature, VRAM usage (`GB`), clock speed (`MHz`), and fan speed (`%`).
-* **Smart AI Display Guard (DPMS Protection):** Automatically disables GNOME screen blanking (`idle-delay 0`) while VRAM usage is `>= 6.0 GB` or the `AI & Resolve Work` profile is active, and restores your original standby timer when idle.
-* **Bidirectional AI-Switcher Integration:**
-  * **Gaming VRAM Eviction Hook:** Toggleable menu option (`Auto-Unload AI VRAM on Gaming Mode`) that triggers `ai-switch off` when switching to `400W Gaming / Max` so all 24 GB VRAM are immediately freed.
-  * **Safe VRAM Eviction & Live AI Status (`/v1/status`):** Queries the AI-Router IPC endpoint (`127.0.0.1:8085/v1/status`) to display the active AI model in the menu and waits for in-flight requests to finish before triggering `ai-switch off` on Gaming mode.
-  * **Automatic Power Scaling:** When paired with [AI-Switcher with LIVE-MONITOR](https://github.com), loading an AI model automatically switches the GPU to `330W` (`work`) and unloading drops it to `280W` (`silent`).
-## AI Workflow Presets (`v1.1`)
-
-* **AI Coding Mode (330W + Qwen4 Strata):** Switches the GPU power limit to `330W` (`work`), activates `qwen4-strata`, and starts the background CPU embedding worker (`embed-on`).
-* **AI Deep Research (330W + Gemma 31B):** Switches the GPU power limit to `330W` (`work`), activates `gemma4-31b`, and starts the background CPU embedding worker.
-
-![AI Workflow Presets](docs/images/ai_workflow_presets.png)
+* **Smart AI Display Guard (DPMS Protection):** Automatically disables GNOME screen blanking (`idle-delay 0`) during heavy AI/VRAM workloads and restores your original standby timer when idle.
 
 ## Quickstart & Installation
 
 ```bash
 chmod +x install.sh uninstall.sh bin/*
 ./install.sh
-nohup python3 ~/.local/bin/gpu-tray.py >/dev/null 2>&1 &
+setsid python3 ~/.local/bin/gpu-tray.py >/dev/null 2>&1 < /dev/null &
 ```
 
 ## License
