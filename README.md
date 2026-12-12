@@ -1,4 +1,4 @@
-# RTX_Linux_Tray (`v1.1`)
+# RTX_Linux_Tray (`v1.3`)
 
 A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 LTS** to monitor and control **NVIDIA RTX GPUs** (power limits, GPU/GDDR6X memory temperatures, fan speed, automatic DPMS display protection during heavy VRAM workloads, bidirectional AI-Switcher Safe VRAM Eviction, and 1-click AI Workflow Presets).
 
@@ -43,6 +43,13 @@ chmod +x install.sh uninstall.sh bin/*
 ./install.sh
 setsid python3 ~/.local/bin/gpu-tray.py >/dev/null 2>&1 < /dev/null &
 ```
+
+## What's New in v1.3 (Shared-Script Sync with AI-Switcher v1.10)
+- **Config Version Regression Guard:** synced `ai_config.py` — `CONFIG_VERSION` single source of truth, no more legacy `"1.5"` downgrade.
+- **Embedding Unit `StartLimit` Placement:** synced `ai-switch` — generated units put `StartLimitIntervalSec` / `StartLimitBurst` in `[Unit]`.
+- **Slot-Cache Empty-Slot Guard:** synced `ai-switch` — header-only slot snapshots are dropped instead of cached.
+- **`ai_ide_sync` Recursion Fix:** `_user_home()` no longer recurses infinitely when `SUDO_USER` is unset.
+- **Tray Switching-State Hardening:** the synced `ai-tray.py` now spawns `ai-switch` via `sys.executable` and clears the switching flag in a `finally` block — a spawn failure can no longer wedge the tray icon in the orange "Switching" state.
 
 ## License
 
