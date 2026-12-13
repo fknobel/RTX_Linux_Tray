@@ -24,7 +24,8 @@ class GPUTray:
         self.indicator = AyatanaAppIndicator3.Indicator.new(APP_ID, "video-display", AyatanaAppIndicator3.IndicatorCategory.HARDWARE)
         self.indicator.set_status(AyatanaAppIndicator3.IndicatorStatus.ACTIVE)
         self.menu = Gtk.Menu()
-        self.active_cmd = "work"
+        # v1.5.2: "AI & Resolve Work" (350 W / 2100 MHz) is the default profile at system start
+        self.active_cmd = "pl350"
         self.profile_items = {}
         self.evict_ai_on_game = True
         self.default_idle_delay = self.get_gnome_idle_delay() or 300
@@ -43,10 +44,12 @@ class GPUTray:
         self.menu.append(self.status_line3)
         self.menu.append(Gtk.SeparatorMenuItem())
 
+        # v1.5.2: profiles renamed — 350 W becomes "AI & Resolve Work" (startup default),
+        # 330 W becomes "ECO AI". Internal ids (work/pl350/game/silent) and effects unchanged.
         self.profiles = [
             ("🚀 Gaming / Max (400W, Full Boost)", "game"),
-            ("🧠 AI & Resolve Work (330W, Max 1800 MHz)", "work"),
-            ("🌱 Eco / Standard (350W)", "pl350"),
+            ("🧠 AI & Resolve Work (350W / 2100 MHz)", "pl350"),
+            ("🌱 ECO AI (330W / 1800 MHz)", "work"),
             ("🤫 Silent / Night (280W)", "silent"),
         ]
         for label, cmd in self.profiles:
@@ -81,6 +84,8 @@ class GPUTray:
         self.indicator.set_menu(self.menu)
 
         self.running = True
+        # v1.5.2: apply the default profile (AI & Resolve Work, 350 W / 2100 MHz) at startup
+        threading.Thread(target=self._apply_startup_profile, daemon=True).start()
         threading.Thread(target=self.poll_loop, daemon=True).start()
 
     def get_gnome_idle_delay(self):
@@ -140,6 +145,13 @@ class GPUTray:
                 subprocess.run([AI_SWITCH_PATH, "off"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run(["sudo", HELPER_PATH, cmd], check=False)
         threading.Thread(target=worker, daemon=True).start()
+
+    def _apply_startup_profile(self):
+        """v1.5.2: enforce the startup default profile (AI & Resolve Work, 350 W)."""
+        try:
+            subprocess.run(["sudo", HELPER_PATH, self.active_cmd], check=False)
+        except Exception:
+            pass
 
     def on_quit(self, _):
         self.set_display_protection(False)

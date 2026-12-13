@@ -1,7 +1,13 @@
-# RTX_Linux_Tray (`v1.5.1`)
+# RTX_Linux_Tray (`v1.5.2`)
 
 A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 LTS** to monitor and control **NVIDIA RTX GPUs** (power limits, GPU/GDDR6X memory temperatures, fan speed, automatic DPMS display protection during heavy VRAM workloads, bidirectional AI-Switcher Safe VRAM Eviction, and 1-click AI Workflow Presets).
 
+
+## What's New in v1.5.2 (Profile Rename + Startup Default)
+
+- **Profiles renamed:** the `350W` profile is now **AI & Resolve Work (350W / 2100 MHz)** and the `330W` profile is now **ECO AI (330W / 1800 MHz)**. Internal ids (`pl350`, `work`) and helper effects are unchanged, so AI workflow presets and the display guard keep working exactly as before.
+- **Startup default:** AI & Resolve Work (350W) is applied automatically when the tray starts (login), replacing the previous `work` (330W) default.
+- Everything else (Gaming/Max 400W, Silent/Night 280W, presets, DPMS guard) unchanged.
 
 ## What's New in v1.5.1 (Monitor Sync)
 
@@ -38,15 +44,15 @@ A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 
 
 * **Hardware Power & Clock Profiles (`bin/gpu-tray-helper`):** Capping an RTX 3090 at `330W` and `1800 MHz` reduces power consumption and fan noise by ~20% during sustained LLM inference with <2% speed impact.
 * **Live GPU : GDDR6X VRAM Telemetry (2s Polling):** GDDR6X hotspots can throttle long before the GPU core overheats. The tray displays both temperatures live in the taskbar.
-* **Smart AI Display Guard (Automatic DPMS Protection):** Ubuntu DPMS screen blanking can interrupt long agentic coding runs. The tray disables `gnome idle-delay` while VRAM >= 6.0 GB or `AI & Resolve Work` is active, and restores it when idle.
+* **Smart AI Display Guard (Automatic DPMS Protection):** Ubuntu DPMS screen blanking can interrupt long agentic coding runs. The tray disables `gnome idle-delay` while VRAM >= 6.0 GB or the AI profile (`work` / ECO AI, 330 W — also used by the 1-Click presets) is active, and restores it when idle.
 * **Bidirectional AI-Switcher Integration & Safe VRAM Eviction:** Queries `http://127.0.0` to display the active AI model live in the menu and waits up to 15s for in-flight requests to finish before triggering `ai-switch off` on Gaming mode.
 
 ## Key Features
 
 * **Instant GPU Power & Clock Profiles (`bin/gpu-tray-helper`):**
   * **Gaming / Max (`400W`, Full Boost):** Maximum power limit and unlocked boost clocks for gaming or peak compute bursts.
-  * **AI & Resolve Work (`330W`, Max `1800 MHz`):** Optimal efficiency/thermal sweet spot for sustained LLM inference and DaVinci Resolve rendering.
-  * **Eco / Standard (`350W`):** Balanced daily desktop and workstation profile.
+  * **AI & Resolve Work (`350W` / `2100 MHz`):** Default profile at system start — near-full-boost clocks for sustained LLM inference and DaVinci Resolve rendering.
+  * **ECO AI (`330W` / `1800 MHz`):** Efficiency sweet spot (~20 % less power and fan noise during sustained inference); also the profile used by the 1-Click AI presets.
   * **Silent / Night (`280W`):** Quiet, low-heat operation for overnight tasks or idle periods.
 * **1-Click AI Workflow Presets (`v1.1`):** Directly launch `AI Coding Mode` or `AI Deep Research` from the GPU tray.
 * **Live Panel Telemetry (2s Polling):** Displays real-time power draw (`W`), GPU core temperature (`°C`), GDDR6X VRAM hotspot temperature, VRAM usage (`GB`), clock speed (`MHz`), and fan speed (`%`).
