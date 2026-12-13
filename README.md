@@ -1,4 +1,8 @@
-# RTX_Linux_Tray (`v1.5.3`)
+# RTX_Linux_Tray (`v1.5.4`)
+
+## What's New in v1.5.4 (AI Tray GPU Stats Fix)
+
+- **scripts/ai-tray.py synced (GPU-stats hardening):** 3 s `nvidia-smi` timeout (was 1 s) + absolute-path fallback; honest `GPU: -- | VRAM: -- | --°C` on query failure instead of fake zeros (`VRAM: 0.0/24.0 GB` while VRAM was nearly full). Byte-identical to the canonical repo.
 
 ## What's New in v1.5.3 (Monitor Sync with AI-Switcher v1.20.3)
 
