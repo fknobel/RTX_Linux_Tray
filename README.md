@@ -1,4 +1,10 @@
-# RTX_Linux_Tray (`v1.5.5`)
+# RTX_Linux_Tray (`v1.5.6`)
+
+## What's New in v1.5.6 (Shared-Script Sync: Router Thinking-Flag + swift Default)
+- Shared scripts synced with AI-Switcher v1.20.6 (byte-identical): `preserve_thinking=False`
+  for `qwen4-strata`/`auto-code` in ai-router.py; swift permanent default + `CONFIG_VERSION`
+  1.11 in ai_config.py.
+- No tray-specific changes.
 
 ## What's New in v1.5.5 (AI Tray GPU Stats — Real Fix)
 
