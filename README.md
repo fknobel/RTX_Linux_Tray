@@ -1,4 +1,8 @@
-# RTX_Linux_Tray (`v1.5.2`)
+# RTX_Linux_Tray (`v1.5.3`)
+
+## What's New in v1.5.3 (Monitor Sync with AI-Switcher v1.20.3)
+
+- **scripts/ai-monitor.py synced (v1.22):** Ideogram line cleanup — `Ideogram: ComfyUI ON/OFF` without the "4.6" suffix; the session tag now reads `last run: Ns long` (was `last session: Ns ago (Ns long)`). Byte-identical to the canonical repo.
 
 A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 LTS** to monitor and control **NVIDIA RTX GPUs** (power limits, GPU/GDDR6X memory temperatures, fan speed, automatic DPMS display protection during heavy VRAM workloads, bidirectional AI-Switcher Safe VRAM Eviction, and 1-click AI Workflow Presets).
 
