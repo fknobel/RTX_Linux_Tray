@@ -154,6 +154,10 @@ class GPUTray:
                     text=True, timeout=2
                 ).strip().split(", ")
                 p_draw, p_limit, temp_gpu, clock_gr, mem_used, mem_total, fan = smi
+                detected_cmd = {400: "game", 350: "pl350", 330: "work", 280: "silent"}.get(int(round(float(p_limit))))
+                if detected_cmd and detected_cmd != self.active_cmd:
+                    self.active_cmd = detected_cmd
+                    GLib.idle_add(self.refresh_profile_labels)
                 vram_temp = subprocess.check_output(["sudo", HELPER_PATH, "vram"], text=True, timeout=3).strip() or "N/A"
                 mem_used_gb, mem_total_gb = float(mem_used) / 1024.0, float(mem_total) / 1024.0
 

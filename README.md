@@ -2,6 +2,13 @@
 
 A lightweight GTK3 / Ayatana AppIndicator system-tray applet for **Ubuntu 26.04 LTS** to monitor and control **NVIDIA RTX GPUs** (power limits, GPU/GDDR6X memory temperatures, fan speed, automatic DPMS display protection during heavy VRAM workloads, bidirectional AI-Switcher Safe VRAM Eviction, and 1-click AI Workflow Presets).
 
+
+## What's New in v1.4 (Live Power-Limit Profile Sync)
+
+* **Live Power-Limit Profile Sync:** Automatically synchronizes GPU power limits (Watts) in real time when switching active AI profiles or workloads.
+* **Tighter AI-Switcher Integration:** Instant tray icon status and power-state updates without restarting the background helper.
+* **Stability & Tray Polish:** Refined menu responsiveness and cleaner systemd/helper state handling.
+
 ## Visual Preview
 
 | Gaming VRAM Auto-Unload Enabled (Checked) | Gaming VRAM Auto-Unload Disabled (Unchecked) |
