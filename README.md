@@ -1,4 +1,8 @@
-# RTX_Linux_Tray (`v1.5.4`)
+# RTX_Linux_Tray (`v1.5.5`)
+
+## What's New in v1.5.5 (AI Tray GPU Stats — Real Fix)
+
+- **scripts/ai-tray.py synced (root-cause fix):** `temperature.gpu` arrives with decimals (`48.28`) on this driver — all fields are parsed via `float()` instead of bare `int()`; the per-poll `ValueError` behind the fake zeros / `--` is gone. Byte-identical to the canonical repo; carries the v1.5.4 hardening (timeout, cache, error log).
 
 ## What's New in v1.5.4 (AI Tray GPU Stats Fix)
 
