@@ -1,4 +1,9 @@
-# RTX_Linux_Tray (`v1.5.6`)
+# RTX_Linux_Tray (`v1.5.7`)
+
+## What's New in v1.5.7 (Shared-Script Sync: AI-Switcher v1.20.7 Review Cycle)
+- **Shared scripts synced byte-identically with AI-Switcher v1.20.7:** `ai-router.py` (review cycle: sticky-switch race fix, generator-lock serialization, recovery hardening, `load_config` mtime cache + TCP pre-check, token-budget routing, inflight cap + hop-header stripping, ID-correlated telemetry via usage block & `/v1/telemetry`, defensive profile field access), `ai_config.py` (mtime/size cache, heretic service key), `ai-tray.py` (heretic-aware status + hardening), `ai-switch` (heretic-v3 service handling: stop lists, per-profile target service).
+- `ai-monitor.py`, `ai-ide_sync.py`, `ai_logs_view.py`, `ai_settings_gui.py`, `install.sh` were already byte-identical — unchanged.
+- No tray-specific changes.
 
 ## What's New in v1.5.6 (Shared-Script Sync: Router Thinking-Flag + swift Default)
 - Shared scripts synced with AI-Switcher v1.20.6 (byte-identical): `preserve_thinking=False`
