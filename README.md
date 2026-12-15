@@ -1,4 +1,10 @@
-# RTX_Linux_Tray (`v1.5.8`)
+# RTX_Linux_Tray (`v1.5.9`)
+
+## What's New in v1.5.9 (Shared-Script Sync: AI-Switcher v1.20.9 — Router Round 3)
+
+- `ai-router.py` synced byte-identical with AI-Switcher v1.20.9 (md5 `f7f51b4f`): stream-safety guard (`response_started` — no second status line after stream begin), `IdeogramBusyError` → 503 + `Retry-After: 30` in all image hooks + temp-file cleanup, prefix-scoped 24 h output retention, payload-aware route resolution, `_comfy_out_dir` path fix (`<comfyui_dir>/ComfyUI/output`).
+- No tray-specific changes; all other shared scripts unchanged.
+
 
 ## What's New in v1.5.8 (Shared-Script Sync: AI-Switcher v1.20.8)
 - **Shared script synced byte-identically with AI-Switcher v1.20.8:** `ai-router.py` (second-opinion round 2: route by resolved profile, input guards → 400, recovery cooldown → 503 + Retry-After, idle-timer fix, config-derived image pipeline).
