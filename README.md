@@ -1,4 +1,8 @@
-# RTX_Linux_Tray (`v1.5.7`)
+# RTX_Linux_Tray (`v1.5.8`)
+
+## What's New in v1.5.8 (Shared-Script Sync: AI-Switcher v1.20.8)
+- **Shared script synced byte-identically with AI-Switcher v1.20.8:** `ai-router.py` (second-opinion round 2: route by resolved profile, input guards → 400, recovery cooldown → 503 + Retry-After, idle-timer fix, config-derived image pipeline).
+- No tray-specific changes.
 
 ## What's New in v1.5.7 (Shared-Script Sync: AI-Switcher v1.20.7 Review Cycle)
 - **Shared scripts synced byte-identically with AI-Switcher v1.20.7:** `ai-router.py` (review cycle: sticky-switch race fix, generator-lock serialization, recovery hardening, `load_config` mtime cache + TCP pre-check, token-budget routing, inflight cap + hop-header stripping, ID-correlated telemetry via usage block & `/v1/telemetry`, defensive profile field access), `ai_config.py` (mtime/size cache, heretic service key), `ai-tray.py` (heretic-aware status + hardening), `ai-switch` (heretic-v3 service handling: stop lists, per-profile target service).
