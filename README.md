@@ -1,4 +1,10 @@
-# RTX_Linux_Tray (`v1.5.9`)
+# RTX_Linux_Tray (`v1.5.10`)
+
+## What's New in v1.5.10 (Shared-Script Sync: AI-Switcher v1.20.10 — Router Audit Round 4)
+
+- `ai-router.py` synced byte-identical with AI-Switcher v1.20.10 (md5 `bfd152a4`): prefill telemetry merged from the Strata log tail (usage-first + row paths), handler socket timeout (300 s), `ai-switch embed-on` timeout (60 s) under `SWITCH_LOCK`, active-profile `desc` guard, `max_tokens` budget cap, `MAX_BODY` (256 MiB) request guard, ComfyUI profiles reject chat with 400, loopback-only `Host` check, word-boundary `plan` keyword.
+- No tray-specific changes; all other shared scripts unchanged.
+
 
 ## What's New in v1.5.9 (Shared-Script Sync: AI-Switcher v1.20.9 — Router Round 3)
 
