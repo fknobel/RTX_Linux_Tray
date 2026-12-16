@@ -1,4 +1,10 @@
-# RTX_Linux_Tray (`v1.5.10`)
+# RTX_Linux_Tray (`v1.5.11`)
+
+## What's New in v1.5.11 (Shared-Script Sync: AI-Switcher v1.20.11 — Router P1 Bundle)
+
+- `ai-router.py` synced byte-identical with AI-Switcher v1.20.11 (md5 `33ee74ef`): central sent-response guard (no second response after headers went out), whisper structured errors (503/504/502 + exit-code check) and multipart `file`-part extraction, chunked `Transfer-Encoding` rejected with 400.
+- No tray-specific changes; all other shared scripts unchanged.
+
 
 ## What's New in v1.5.10 (Shared-Script Sync: AI-Switcher v1.20.10 — Router Audit Round 4)
 
